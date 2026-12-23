@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and build
+        run: ./gradlew :billing-lifecycle-kit:testDebugUnitTest :billing-lifecycle-kit:assembleRelease :demo:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outputs
+          path: |
+            kit/build/outputs/aar/*.aar
+            demo/build/outputs/apk/debug/*.apk
